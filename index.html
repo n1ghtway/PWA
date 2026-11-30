@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f9f5">
+  <title>driveback</title>
+  <link rel="stylesheet" href="driveback_mobile_application_style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand-mark">D</div>
+      <strong class="brand-name">driveback</strong>
+      <button class="icon-button" id="voiceButton" aria-label="Contrôle vocal" title="Contrôle vocal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <div class="profile-mark">LC</div>
+    </header>
+
+    <div class="connection-bar"><span class="online-dot"></span>Ancien téléphone connecté · iPhone 11 de Lucas</div>
+
+    <main class="main-content">
+      <section class="tab-panel active" id="tab-cam">
+        <h1>Dashcam</h1>
+        <div class="camera-frame">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-fallback" id="cameraFallback">
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-label="Vue simulée de la route">
+              <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8d6"/><stop offset="1" stop-color="#dbe9f0"/></linearGradient></defs>
+              <rect width="320" height="200" fill="url(#sky)"/>
+              <rect y="95" width="320" height="105" fill="#b99a4e"/>
+              <path d="M0 95 L90 70 L130 95Z M320 95 L230 72 L190 95Z" fill="#7d8f55"/>
+              <polygon points="145,95 175,95 300,200 20,200" fill="#4b4f55"/>
+              <line x1="160" y1="97" x2="160" y2="200" stroke="#fff" stroke-width="4" stroke-dasharray="14 16"/>
+            </svg>
+            <span class="camera-message" id="cameraMessage">Activation de la caméra…</span>
+          </div>
+          <div class="overlay-chip rec-chip"><span class="record-dot" id="recordDot"></span><span id="recordStatus">REC 00:00</span></div>
+          <div class="overlay-chip sensor-chip">G-sensor <span id="gSensor">0.1 g</span></div>
+          <div class="speed-chip"><span id="cameraSpeed">52</span><small>km/h</small></div>
+        </div>
+
+        <div class="control-row">
+          <button class="primary-button record-control" id="recordButton"><span id="recordButtonTitle">Enregistrement</span><small id="recordButtonSub">Appuyer pour arrêter</small></button>
+          <button class="accent-button impact-button" id="impactButton">Simuler impact<small>démo</small></button>
+        </div>
+        <button class="sos-trigger" id="sosTrigger">Urgence · appeler le 112 et partager ma position</button>
+
+        <h2 class="section-label">Clips sauvegardés</h2>
+        <div class="clip-list" id="clipList"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-nav">
+        <h1>Navigation</h1>
+        <div class="map-preview" id="mapPreview" role="button" tabindex="0" aria-label="Afficher la carte en plein écran">
+          <iframe title="Google Maps Navigation" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.991625693759!2d2.3488!3d48.8534!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDjCsDUxJzEyLjIiTiAywrAyMCc1NS43IkU!5e0!3m2!1sfr!2sfr!4v1650000000000!5m2!1sfr!2sfr" loading="lazy"></iframe>
+          <div class="direction-banner">Tournez à droite dans 300 m<small>Boulevard Lundy · 12 min · 4.8 km</small></div>
+          <div class="speed-limit">50</div>
+          <div class="map-rec"><span class="record-dot"></span><span id="mapRecordTime">00:00</span></div>
+          <div class="fullscreen-hint">Plein écran</div>
+        </div>
+        <div class="speed-card"><strong id="navSpeed">52</strong><span>km/h<br>Limite 50 km/h</span></div>
+        <div class="speed-alert" id="speedAlert">Ralentissez · la limite ici est de 50 km/h</div>
+        <div class="status-pill"><span class="online-dot"></span>Carte Google Maps en direct</div>
+      </section>
+
+      <section class="tab-panel" id="tab-mnt">
+        <h1>Maintenance</h1>
+        <p class="intro">Appuyez sur un élément pour une explication claire et une vérification de prix (estimations démo).</p>
+        <div class="maintenance-list" id="maintenanceList"></div>
+      </section>
+
+      <section class="tab-panel trip-panel" id="tab-trip">
+        <h1>Trajet</h1>
+        <div class="progress-ring" id="progressRing">
+          <svg viewBox="0 0 190 190" aria-hidden="true">
+            <circle class="ring-track" cx="95" cy="95" r="80"/>
+            <circle class="ring-progress" id="ringProgress" cx="95" cy="95" r="80"/>
+          </svg>
+          <div class="ring-label"><strong id="tripTime">47:00</strong><small>temps de conduite</small></div>
+        </div>
+        <div class="fatigue-alert" id="fatigueAlert"><strong>Il est temps de faire une pause.</strong> Vous conduisez depuis <span id="fatigueDuration"></span>. Prochaine aire de repos dans 4 km.</div>
+        <div class="fatigue-selector"><span>Rappel de fatigue tous les</span>
+          <select id="fatigueLimit"><option value="90">1 h 30</option><option value="120" selected>2 h</option><option value="180">3 h</option></select>
+        </div>
+        <div class="trip-actions">
+          <button class="primary-button" id="skipButton">Sauter (démo)<small>Avancer à la limite</small></button>
+          <button class="accent-button pause-button" id="pauseButton">Pause prise</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" role="tablist" aria-label="Navigation principale">
+      <button class="tab-button selected" data-tab="cam" role="tab" aria-selected="true"><span class="nav-icon">▣</span>Dashcam</button>
+      <button class="tab-button" data-tab="nav" role="tab" aria-selected="false"><span class="nav-icon">➤</span>Navigation</button>
+      <button class="tab-button" data-tab="mnt" role="tab" aria-selected="false"><span class="nav-icon">⚒</span>Maintenance</button>
+      <button class="tab-button" data-tab="trip" role="tab" aria-selected="false"><span class="nav-icon">◷</span>Trajet</button>
+    </nav>
+
+    <div class="fullscreen-map hidden" id="fullscreenMap">
+      <div class="fullscreen-map-header">
+        <div class="direction-banner">Tournez à droite dans 300 m<small>Boulevard Lundy · 4.8 km</small></div>
+        <button class="primary-button close-map" id="closeMap">Fermer la carte</button>
+      </div>
+      <div class="fullscreen-map-body">
+        <iframe title="Google Maps plein écran" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.991625693759!2d2.3488!3d48.8534!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDjCsDUxJzEyLjIiTiAywrAyMCc1NS43IkU!5e0!3m2!1sfr!2sfr!4v1650000000000!5m2!1sfr!2sfr" loading="lazy"></iframe>
+        <div class="fullscreen-map-bottom"><div class="speed-limit">50</div><div class="speed-chip"><span id="fullscreenSpeed">52</span><small>km/h</small></div></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="sosModal">
+      <div class="modal-sheet">
+        <h2>Envoyer une alerte d'urgence ?</h2>
+        <p>Appelle le 112 et partage votre position en direct avec votre contact d'urgence.</p>
+        <div class="modal-actions"><button class="secondary-button" id="cancelSOS">Annuler</button><button class="danger-button" id="confirmSOS">Appeler le 112</button></div>
+      </div>
+    </div>
+    <div class="toast hidden" id="toast"></div>
+  </div>
+  <script src="driveback_mobile_application_script.js"></script>
+</body>
+</html>
