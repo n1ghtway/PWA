@@ -4,7 +4,7 @@ let activeTab = "cam";
 let isRecording = true;
 let recSeconds = 0;
 let tripSeconds = 47 * 60;
-let speed = 52;
+let speed = 0;
 let gSensor = "0.1 g";
 let micActive = false;
 let cameraActive = false;
@@ -45,6 +45,32 @@ function setTab(tab) {
     button.setAttribute("aria-selected", String(selected));
   });
 }
+
+// Vitesse réelle via le GPS (0 si indisponible ou à l'arrêt)
+function setupSpeed() {
+  if (!navigator.geolocation) {
+    speed = 0;
+    updateDashboard();
+    showToast("GPS non disponible · vitesse à 0");
+    return;
+  }
+  navigator.geolocation.watchPosition(
+    (pos) => {
+      const ms = pos.coords.speed; // en m/s, peut être null
+      let kmh = (ms === null || Number.isNaN(ms)) ? 0 : Math.round(ms * 3.6);
+      if (kmh < 3) kmh = 0; // évite les petites valeurs parasites à l'arrêt
+      speed = kmh;
+      updateDashboard();
+    },
+    () => {
+      speed = 0;
+      updateDashboard();
+      showToast("Autorisez la localisation pour afficher la vitesse");
+    },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+  );
+}
+
 function renderClips() {
   $("clipList").innerHTML = clips.map(clip => `
     <div class="clip-card">
@@ -119,7 +145,7 @@ $("sosTrigger").addEventListener("click", () => $("sosModal").classList.remove("
 $("cancelSOS").addEventListener("click", () => $("sosModal").classList.add("hidden"));
 $("confirmSOS").addEventListener("click", () => {
   $("sosModal").classList.add("hidden");
-  showToast("Mode démo · aucun appel réel n’a été passé");
+  window.location.href = "tel:112";
 });
 function openMap() { $("fullscreenMap").classList.remove("hidden"); }
 $("mapPreview").addEventListener("click", openMap);
@@ -201,9 +227,10 @@ renderClips();
 renderMaintenance();
 updateDashboard();
 setupCamera();
+setupSpeed();   // <-- ajouté
 setInterval(() => {
   if (isRecording) recSeconds++;
   tripSeconds++;
-  speed = Math.max(40, Math.min(62, speed + Math.floor(Math.random() * 7) - 3));
+  // (ligne "speed = Math.max(40, ...)" supprimée)
   updateDashboard();
 }, 1000);
